@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>AI 创业新闻聚合器</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+  h1 { color: #333; }
+  .news-item { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
+  .news-item h2 { font-size: 18px; margin: 0; }
+  .news-item a { text-decoration: none; color: #007BFF; }
+  .meta { color: gray; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>AI 创业新闻聚合器</h1>
+<div id="news">加载中...</div>
+
+<script>
+// 替换为你在 gnews.io 申请的 API Key
+const API_KEY = "465df7f5eb5e9949905d9b8c07d362aa"; 
+const QUERY = "AI startup";
+const API_URL = `https://gnews.io/api/v4/search?q=${encodeURIComponent(QUERY)}&lang=en&max=10&token=${API_KEY}`;
+
+fetch(API_URL)
+  .then(response => response.json())
+  .then(data => {
+    const newsDiv = document.getElementById("news");
+    newsDiv.innerHTML = "";
+    data.articles.forEach(article => {
+      const item = document.createElement("div");
+      item.className = "news-item";
+      item.innerHTML = `
+        <h2><a href="${article.url}" target="_blank">${article.title}</a></h2>
+        <p class="meta">${article.source.name} | ${new Date(article.publishedAt).toLocaleString()}</p>
+        <p>${article.description || ""}</p>
+      `;
+      newsDiv.appendChild(item);
+    });
+  })
+  .catch(err => {
+    document.getElementById("news").innerHTML = "加载失败，请检查 API Key 或网络连接。";
+    console.error(err);
+  });
+</script>
+</body>
+</html>
